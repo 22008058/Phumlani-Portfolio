@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phumlani Mbatha | Data Scientist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #09090b;
+            --bg-card: #18181b;
+            --border: #27272a;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --cyan: #06b6d4;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        /* Header */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 1rem 0; transition: all 0.3s;
+        }
+        header.scrolled {
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        nav {
+            max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 0.6rem;
+            text-decoration: none; color: white;
+        }
+        .logo img {
+            width: 75px; height: 75px; border-radius: 60%;
+            object-fit: cover; border: 3px solid var(--cyan);
+        }
+        .logo-text { font-size: 1.3rem; font-weight: bold; }
+        .logo-text span { color: var(--cyan); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { color: var(--cyan); }
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-secondary);
+            border: 2px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.5rem;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            z-index: 2000;
+            position: relative;
+        }
+        .mobile-menu-btn:hover {
+            background: var(--bg-primary);
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+        .mobile-menu-btn:focus { outline: none; }
+
+        /* =============================================
+           MOBILE MENU - FIXED
+           Uses display:none/flex instead of opacity
+           to guarantee visibility on all mobile browsers
+           ============================================= */
+        .mobile-menu {
+            display: none; /* hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 9999; /* highest possible */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .mobile-menu.active {
+            display: flex; /* show when active */
+        }
+
+        .mobile-menu a {
+            font-size: 1.8rem;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 3rem;
+            border: 2px solid var(--cyan);
+            border-radius: 0.5rem;
+            background: var(--bg-secondary);
+            transition: all 0.2s;
+            width: 80%;
+            text-align: center;
+            display: block;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mobile-menu a:hover,
+        .mobile-menu a:active {
+            color: var(--bg-primary);
+            background: var(--cyan);
+            border-color: var(--cyan);
+        }
+        .close-menu {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 1.5rem;
+            width: 52px;
+            height: 52px;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            z-index: 10000;
+        }
+        .close-menu:hover,
+        .close-menu:active {
+            border-color: var(--cyan);
+            background: rgba(6,182,212,0.2);
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; text-align: center;
+            padding: 6rem 2rem 2rem; position: relative; overflow: hidden;
+        }
+        .hero-bg { position: absolute; inset: 0; overflow: hidden; }
+        .blob {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.1;
+        }
+        .blob-1 {
+            width: 400px; height: 400px; top: -100px; left: -100px;
+            background: var(--cyan); animation: float 6s ease-in-out infinite;
+        }
+        .blob-2 {
+            width: 400px; height: 400px; top: 50%; right: -100px;
+            background: var(--purple); animation: float 6s ease-in-out infinite 1s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+        .hero-content { position: relative; z-index: 10; max-width: 800px; }
+        .hero h1 { font-size: clamp(2.5rem, 8vw, 5rem); margin-bottom: 0.5rem; }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero .subtitle {
+            font-size: clamp(1.2rem, 3vw, 1.8rem); color: var(--purple);
+            margin-bottom: 1.5rem; font-family: monospace;
+        }
+        .hero-bio {
+            color: var(--text-secondary); font-size: 1.05rem;
+            max-width: 660px; margin: 0 auto 2rem; line-height: 1.8;
+        }
+        .social-links {
+            display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap;
+        }
+        .social-links a {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.55rem 1.2rem; border-radius: 2rem;
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-secondary); text-decoration: none; transition: all 0.3s;
+            font-size: 0.88rem;
+        }
+        .social-links a:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-3px); }
+        .btn {
+            padding: 0.875rem 2rem; border-radius: 0.5rem; font-weight: 600;
+            text-decoration: none; display: inline-block; margin: 0.5rem; transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan), var(--blue)); color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(6,182,212,0.3); }
+        .btn-secondary { background: var(--bg-card); color: white; border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        /* Sections */
+        section { padding: 5rem 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .section-title span {
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            background-clip: text;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .section-line {
+            width: 100px; height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--blue));
+            margin: 0 auto 3rem; border-radius: 2px;
+        }
+
+        /* About */
+        .about { background: var(--bg-secondary); }
+        .about-text {
+            max-width: 820px; margin: 0 auto;
+            color: var(--text-secondary); font-size: 1.05rem; line-height: 1.9;
+        }
+        .about-text p { margin-bottom: 1.4rem; }
+        .about-text p:last-child { margin-bottom: 0; }
+
+        /* Skills */
+        .skills-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
+        }
+        .skill-category {
+            background: rgba(24,24,27,0.5); border: 1px solid var(--border);
+            border-radius: 0.75rem; padding: 1.5rem; transition: border-color 0.3s;
+        }
+        .skill-category:hover { border-color: var(--cyan); }
+        .skill-category h3 {
+            color: var(--cyan); margin-bottom: 1rem;
+            padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+        }
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .skill-tag {
+            background: var(--bg-primary); border: 1px solid var(--border);
+            padding: 0.375rem 0.75rem; border-radius: 0.375rem;
+            font-size: 0.875rem; color: var(--text-secondary); transition: all 0.3s;
+        }
+        .skill-tag:hover { border-color: var(--purple); color: var(--purple); }
+
+        /* Projects */
+        .projects { background: var(--bg-secondary); }
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2rem;
+        }
+        .project-card {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            border-radius: 0.75rem; overflow: hidden; transition: all 0.3s;
+        }
+        .project-card:hover { border-color: var(--cyan); transform: scale(1.02); }
+        .project-card.featured { border-color: rgba(168,85,247,0.3); }
+        .project-image {
+            height: 200px; overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+        .project-image img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s;
+        }
+        .project-card:hover .project-image img { transform: scale(1.07); }
+        .featured-badge {
+            display: inline-block; background: var(--purple); color: white;
+            padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.75rem;
+            font-weight: 600; margin-bottom: 0.5rem;
+        }
+        .project-content { padding: 1.5rem; }
+        .project-content h3 { font-size: 1.25rem; margin-bottom: 0.4rem; }
+        .project-desc {
+            color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.6;
+        }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .tech-tag {
+            background: var(--bg-card); color: var(--cyan);
+            padding: 0.25rem 0.5rem; border-radius: 0.25rem;
+            font-size: 0.75rem; font-family: monospace; border: 1px solid var(--border);
+        }
+        .project-links { display: flex; gap: 0.75rem; }
+        .project-link {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.5rem 1rem; background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-secondary); text-decoration: none; border-radius: 0.375rem;
+            font-size: 0.875rem; transition: all 0.3s;
+        }
+        .project-link:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        /* Contact */
+        .contact-content { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+        .contact-info h3 { margin-bottom: 1.5rem; }
+        .contact-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .contact-icon {
+            width: 50px; height: 50px; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center; color: var(--cyan);
+        }
+        .contact-item a { color: white; text-decoration: none; }
+        .contact-item a:hover { color: var(--cyan); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-secondary); }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 0.75rem; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 0.5rem;
+            color: white; font-family: inherit;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--cyan);
+        }
+        .submit-btn {
+            width: 100%; padding: 1rem;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: white; border: none; border-radius: 0.5rem;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(6,182,212,0.3); }
+
+        /* Footer */
+        footer {
+            background: var(--bg-primary); border-top: 1px solid var(--border);
+            padding: 3rem 2rem 2rem;
+        }
+        .footer-content {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 2rem; margin-bottom: 2rem;
+        }
+        .footer-brand h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .footer-brand span { color: var(--cyan); }
+        .footer-links h4, .footer-social-col h4 { margin-bottom: 1rem; }
+        .footer-links a {
+            display: block; color: var(--text-secondary); text-decoration: none;
+            margin-bottom: 0.5rem; transition: color 0.3s;
+        }
+        .footer-links a:hover { color: var(--cyan); }
+        .footer-social-icons { display: flex; gap: 1rem; }
+        .footer-social-icons a {
+            width: 40px; height: 40px; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); text-decoration: none; transition: all 0.3s;
+        }
+        .footer-social-icons a:hover { border-color: var(--cyan); color: var(--cyan); }
+        .copyright {
+            text-align: center; padding-top: 2rem;
+            border-top: 1px solid var(--border); color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .contact-content { grid-template-columns: 1fr; }
+            .footer-content { grid-template-columns: 1fr; text-align: center; }
+            .footer-social-icons { justify-content: center; }
+            .projects-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header">
+        <nav>
+            <a href="#" class="logo">
+                <img src="logo.jpeg" alt="PM Logo">
+                <span class="logo-text">PM<span>.</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn" id="menuBtn" onclick="openMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Mobile Menu — FIXED -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="close-menu" onclick="closeMenu()">
+            <i class="fas fa-times"></i>
+        </button>
+        <a href="#home" onclick="closeMenu()">Home</a>
+        <a href="#about" onclick="closeMenu()">About</a>
+        <a href="#skills" onclick="closeMenu()">Skills</a>
+        <a href="#projects" onclick="closeMenu()">Projects</a>
+        <a href="#contact" onclick="closeMenu()">Contact</a>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-bg">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Hi, I&apos;m <br><span class="gradient-text">Phumlani Mbatha</span></h1>
+            <p class="subtitle">Data Scientist</p>
+            <p class="hero-bio">
+                I am a Computer Science and Mathematics student focused on data science, machine learning,
+                and AI-driven problem solving. My work centers on transforming complex data into structured,
+                reliable systems that support real-world decision-making.
+            </p>
+            <div class="social-links">
+                <a href="https://github.com/22008058" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+                <a href="https://linkedin.com/in/phumlani-mbatha-aaa24321a" target="_blank"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+                <a href="mailto:phumlanimbatha424@gmail.com"><i class="fas fa-envelope"></i> Email</a>
+            </div>
+            <div>
+                <a href="#contact" class="btn btn-primary">Get In Touch</a>
+                <a href="#projects" class="btn btn-secondary">View Projects</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about">
+        <div class="container">
+            <h2 class="section-title">About <span>Me</span></h2>
+            <div class="section-line"></div>
+            <div class="about-text">
+                <p>My academic background in Computer Science and Mathematics provides the foundation for my work in data science and machine learning. I focus on transforming complex data into structured, reliable systems that drive real-world decisions.</p>
+                <p>I have practical experience in predictive modeling, feature engineering, and building robust machine learning pipelines using tools such as LightGBM, XGBoost, and scikit-learn. My approach emphasizes model stability, performance evaluation, and practical impact, steering clear of experimentation without purpose.</p>
+                <p>I am particularly interested in applying artificial intelligence to financial systems, economic development, and scalable data-driven infrastructure across Africa. I am committed to building solutions that are not only technically sound and measurable, but also socially meaningful.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills">
+        <div class="container">
+            <h2 class="section-title">Skills &amp; <span>Technologies</span></h2>
+            <div class="section-line"></div>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3>Programming Languages</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Java</span>
+                        <span class="skill-tag">C++</span>
+                        <span class="skill-tag">SQL</span>
+                        <span class="skill-tag">MATLAB</span>
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Machine Learning</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">scikit-learn</span>
+                        <span class="skill-tag">LightGBM</span>
+                        <span class="skill-tag">XGBoost</span>
+                        <span class="skill-tag">CatBoost</span>
+                        <span class="skill-tag">Random Forest</span>
+                        <span class="skill-tag">imbalanced-learn</span>
+                        <span class="skill-tag">SMOTE</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Data Analysis</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">pandas</span>
+                        <span class="skill-tag">NumPy</span>
+                        <span class="skill-tag">Excel</span>
+                        <span class="skill-tag">Feature Engineering</span>
+                        <span class="skill-tag">openpyxl</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Visualisation</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Matplotlib</span>
+                        <span class="skill-tag">Seaborn</span>
+                        <span class="skill-tag">Plotly</span>
+                        <span class="skill-tag">Excel Charts</span>
+                        <span class="skill-tag">HTML Dashboards</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Tools &amp; Platforms</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">Git</span>
+                        <span class="skill-tag">GitHub</span>
+                        <span class="skill-tag">VS Code</span>
+                        <span class="skill-tag">NetBeans</span>
+                        <span class="skill-tag">Jupyter</span>
+                        <span class="skill-tag">Zindi</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Web Development</h3>
+                    <div class="skill-tags">
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">Responsive Design</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="projects" id="projects">
+        <div class="container">
+            <h2 class="section-title">Featured <span>Projects</span></h2>
+            <div class="section-line"></div>
+            <div class="projects-grid">
+
+                <!-- Project 1: SME ML -->
+                <div class="project-card featured">
+                    <div class="project-content" style="padding-top:1.75rem">
+                        <span class="featured-badge">&#9733; Featured</span>
+                        <h3>SME Financial Health Prediction</h3>
+                        <p class="project-desc">
+                            Built a machine learning model to predict the Financial Health Index (FHI) of SMEs across Southern Africa. Engineered 75 domain-driven financial features and built a 5-model ensemble (LightGBM, XGBoost, CatBoost, Random Forest, Extra Trees) achieving a stable Macro F1 score of 0.80. Applied SMOTE for class imbalance and a country-aware stratified cross-validation.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">LightGBM</span>
+                            <span class="tech-tag">XGBoost</span>
+                            <span class="tech-tag">CatBoost</span>
+                            <span class="tech-tag">Random Forest</span>
+                            <span class="tech-tag">Extra Trees</span>
+                            <span class="tech-tag">SMOTE</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/SME-financial-health-prediction" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <!-- Project 2: Excel Dashboard -->
+                <div class="project-card">
+                    <div class="project-image">
+                        <img src="dashboard-chart.jpg" alt="SME Excel Financial Dashboard">
+                    </div>
+                    <div class="project-content">
+                        <h3>SME Excel Financial Dashboard</h3>
+                        <p class="project-desc">
+                            Developed a comprehensive Excel dashboard for SME financial analysis and visualisation.
+                            Created interactive charts, automated data processing workflows, and built dynamic
+                            reporting systems using advanced Excel functions, pivot tables, and VBA. Designed for
+                            real-time business intelligence and decision support.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Excel</span>
+                            <span class="tech-tag">VBA</span>
+                            <span class="tech-tag">Power Query</span>
+                            <span class="tech-tag">Data Visualisation</span>
+                            <span class="tech-tag">openpyxl</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/SME-Excel-Financial-Dashboard" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+                 <!-- Project 3: British-Airways-Data-Science -->
+                <div class="project-card featured">
+                    <div class="project-image">
+                        <img src="Picture2.png" alt="British Airways Data Science">
+                    </div>
+                    <div class="project-content">
+                        <span class="featured-badge">&#9733; Featured</span>
+                        <h3>British Airways Data Science</h3>
+                        <p class="project-desc">
+                           Built a machine learning pipeline on 50,000 British Airways customer records to predict booking completion using Random Forest (ROC-AUC: 75.8%). 
+                           Engineered features capturing purchase intent signals, handled class imbalance, and validated with 5-fold stratified cross-validation. 
+                           Also developed a reusable lounge eligibility lookup table for Heathrow Terminal 3 capacity planning. Delivered findings in an Excel dashboard and executive PowerPoint summary.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Python</span>
+                             <span class="tech-tag">Random Forest</span>
+                            <span class="tech-tag">Excel</span>
+                            <span class="tech-tag">Scikit-learn</span>
+                            <span class="tech-tag">Pandas</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/British-Airways-Data-Science" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="project-card">
+                    <div class="project-content" style="padding-top:1.75rem">
+                        <h3>Physics Grade Calculator</h3>
+                        <p class="project-desc">
+                            Developed a Java program to calculate student averages and final grades with input validation.
+                            Designed a menu-driven console application allowing repeated calculations using modular
+                            programming and basic object-oriented principles.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Java</span>
+                            <span class="tech-tag">NetBeans</span>
+                            <span class="tech-tag">OOP</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/PhysicsGradeCalculator" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="project-card">
+                    <div class="project-content" style="padding-top:1.75rem">
+                        <h3>Car Rental System</h3>
+                        <p class="project-desc">
+                            Contributed to the development of a Car Rental System application as part of a group project.
+                            Implemented core application logic using C++ and collaborated with team members using GitHub
+                            version control. Strengthened teamwork, problem-solving, and debugging skills.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">C++</span>
+                            <span class="tech-tag">GitHub</span>
+                            <span class="tech-tag">VS Code</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/CarRentalSystem" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 6 -->
+                <div class="project-card">
+                    <div class="project-content" style="padding-top:1.75rem">
+                        <h3>Phumlani Portfolio</h3>
+                        <p class="project-desc">
+                           Designed and developed a responsive personal portfolio website to showcase my data science and software development projects.Features a dark terminal aesthetic, 
+                           animated hero section, responsive mobile navigation, project showcases, and an integrated contact form.The site features project highlights, technical skills,
+                           and a contact form, built using HTML, CSS, and JavaScript with a modern UI and mobile-friendly design. Deployed via Netlify.
+                        </p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">HTML</span>
+                            <span class="tech-tag">CSS</span>
+                            <span class="tech-tag">JavaScript</span>
+                            <span class="tech-tag">Netlify</span>
+                            <span class="tech-tag">Formspree</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="https://github.com/22008058/Portfolio" class="project-link" target="_blank">
+                                <i class="fab fa-github"></i> Code
+                            </a>
+                            <a href="https://phumlani-portfolio.netlify.app/" class="project-link" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> Live Demo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <h2 class="section-title">Get In <span>Touch</span></h2>
+            <div class="section-line"></div>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <div class="contact-item">
+                        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Email</div>
+                            <a href="mailto:phumlanimbatha424@gmail.com">phumlanimbatha424@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                        <div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Phone</div>
+                            <a href="tel:0732962360">073 296 2360</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <div style="color: var(--text-secondary); font-size: 0.875rem;">Location</div>
+                            <div>South Africa</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-top: 2rem;">Connect With Me</h3>
+                    <div class="social-links" style="justify-content: flex-start;">
+                        <a href="https://github.com/22008058" target="_blank"><i class="fab fa-github"></i></a>
+                        <a href="https://linkedin.com/in/phumlani-mbatha-aaa24321a" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form action="https://formspree.io/f/xaqdgepg" method="POST">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" name="subject" placeholder="What's this about?" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="5" placeholder="Your message..." required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>Phumlani<span>.</span></h3>
+                <p style="color: var(--text-secondary);">Data Scientist</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <a href="#about">About</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact</a>
+            </div>
+            <div class="footer-social-col">
+                <h4>Connect</h4>
+                <div class="footer-social-icons">
+                    <a href="https://github.com/22008058" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="https://linkedin.com/in/phumlani-mbatha-aaa24321a" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="mailto:phumlanimbatha424@gmail.com"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2026 Phumlani Mbatha. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* Header blur on scroll */
+        window.addEventListener('scroll', () => {
+            document.getElementById('header').classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        /* Open menu */
+        function openMenu() {
+            document.getElementById('mobileMenu').classList.add('active');
+            document.body.style.overflow = 'hidden'; // prevent background scroll
+        }
+
+        /* Close menu */
+        function closeMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.body.style.overflow = ''; // restore scroll
+        }
+
+        /* Smooth scroll for all anchor links */
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                const target = document.querySelector(href);
+                if (target) {
+                    e.preventDefault();
+                    closeMenu();
+                    setTimeout(() => {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 50); // small delay lets menu close first
+                }
+            });
+        });
+    </script>
+</body>
+</html>
